@@ -9,7 +9,13 @@ El módulo superior es [uP.vhd](../rtl/uP.vhd). La CPU implementa un datapath se
 | reg3 | EX/MEM | 60 | Resultado, flags, dirección de salto y control |
 | reg4 | MEM/WB | 37 | Datos de memoria, resultado de ALU y control de escritura |
 
-## Diagrama funcional
+## Microarquitectura del informe original
+
+![Microarquitectura original, con las señales entre las cinco etapas](imagenes/arquitectura/microarquitectura.webp)
+
+La figura representa Fetch, Decode, Execute, Memory y Writeback, los registros de etapa, la unidad de control, la ALU y el camino de realimentación. Corresponde al diseño académico presentado en el informe; el selector de interrupciones del RTL publicado se muestra explícitamente en el esquema conceptual inferior.
+
+## Diagrama funcional del RTL publicado
 
 ```mermaid
 flowchart TB
@@ -72,6 +78,10 @@ Diagrama conceptual derivado de las instancias y señales del RTL; no es un netl
 El banco de registros lee asincrónicamente y escribe en el flanco descendente del reloj; los registros del pipeline utilizan el flanco ascendente. El registro 0 devuelve cero en las lecturas.
 
 El controlador de interrupciones selecciona un vector fijo en el flanco ascendente. No se ha documentado aquí un mecanismo de retorno automático o guardado de contexto; las rutinas de ejemplo en ROM contienen saltos explícitos.
+
+## Integración de la calculadora
+
+Según el informe del curso, un microcontrolador externo envía datos de ocho bits y activa líneas digitales de control conectadas al FPGA. Se exploraron una interfaz con PIC18F4550 y teclado matricial, y una alternativa ESP32 con consola serial. Las cinco interrupciones permiten cargar los dos operandos, seleccionar suma o resta y mostrar el resultado. El RTL de la CPU tiene buses de entrada y salida de 16 bits; no se incluyen aquí los firmwares completos de dichos microcontroladores ni el controlador físico del display.
 
 ## Diseño original
 

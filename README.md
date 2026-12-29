@@ -6,26 +6,20 @@ Diseño de un microprocesador de 16 bits inspirado en MIPS, con un conjunto de i
 
 > No implementa la ISA MIPS estándar: el formato de instrucciones pertenece a este diseño educativo.
 
+## Montaje físico
+
+| Resultado 157 | Resultado 10 |
+| --- | --- |
+| ![Placa Cyclone IV indicando 0157](docs/imagenes/fpga/resultado_157.webp) | ![Placa Cyclone IV indicando 0010](docs/imagenes/fpga/resultado_10.webp) |
+| R7: 122 + 35 = 157 | R3: 102 − 92 = 10 |
+
+Fotografías de las pruebas del curso (no de una compilación nueva). El proyecto académico incluyó la integración con PIC18F4550 y ESP32 para una calculadora por interrupciones; este repositorio contiene el RTL del procesador.
+
 ## Arquitectura
 
-```mermaid
-flowchart LR
-    IRQ["INT0–INT4"] --> CTR["Control de interrupciones"]
-    CTR --> PCM["Selección del PC"]
-    PC["PC + 1"] --> PCM
-    PCM --> ROM["ROM de instrucciones"]
-    ROM --> IFID["IF/ID"]
-    IFID --> ID["Decodificador y banco de registros"]
-    ID --> IDEX["ID/EX"]
-    IDEX --> EX["ALU y saltos"]
-    EX --> EXMEM["EX/MEM"]
-    EXMEM --> MEM["RAM / E/S"]
-    MEM --> MEMWB["MEM/WB"]
-    MEMWB --> WB["Write-back"]
-    WB --> ID
-    EXMEM --> PCM
-    IO["Entrada / Salida"] <--> MEM
-```
+![Microarquitectura RISC de cinco etapas: Fetch, Decode, Execute, Memory y Writeback](docs/imagenes/arquitectura/microarquitectura.webp)
+
+Diagrama original del trabajo académico. La [documentación de arquitectura](docs/ARQUITECTURA.md) incluye también un esquema del RTL publicado con el controlador de interrupciones.
 
 | Bloque | Implementación |
 | --- | --- |
@@ -39,6 +33,26 @@ flowchart LR
 | FPGA objetivo | Cyclone IV E EP4CE10E22C6 |
 
 [Arquitectura y módulos](docs/ARQUITECTURA.md) · [Instrucciones y mapa de memoria](docs/ISA.md)
+
+## Pruebas del proyecto original
+
+### Programa aritmético
+
+![Programa de prueba codificado en la ISA de 16 bits](docs/imagenes/programas/programa_prueba_aritmetica.webp)
+
+La carga de registros, las operaciones aritméticas y la salida se probaron con un programa en ROM. El listado de la figura corresponde a una versión anterior a la ROM de interrupciones publicada actualmente.
+
+### Calculadora por interrupciones
+
+**Suma de 55 + 20 = 75**
+
+![Simulación histórica de la suma por interrupciones en Quartus](docs/imagenes/simulacion/interrupciones_suma_75.png)
+
+**Resta de 55 − 20 = 35**
+
+![Simulación histórica de la resta por interrupciones en Quartus](docs/imagenes/simulacion/interrupciones_resta_35.png)
+
+[Detalles de las pruebas y su alcance](docs/EVIDENCIAS.md).
 
 ## Simular y compilar
 
@@ -68,7 +82,7 @@ También puedes abrir directamente [quartus/uP.qpf](quartus/uP.qpf) en Quartus P
 | [rtl/](rtl) | Diseño VHDL original, incluyendo el top-level `uP` |
 | [quartus/](quartus) | Configuración del proyecto FPGA |
 | [sim/](sim) | Vectores originales y testbench de interrupciones |
-| [docs/](docs) | Arquitectura, ISA y estado de validación |
+| [docs/](docs) | Arquitectura, ISA, evidencias y estado de validación |
 
 ## Alcance y siguientes pasos
 
@@ -76,4 +90,10 @@ El diseño permite estudiar el funcionamiento de una CPU desde el conjunto de in
 
 Queda pendiente automatizar las pruebas del procesador completo, revisar el comportamiento combinacional de la ALU y verificar el timing y la asignación de pines para la placa física.
 
-**Autor:** Jhon Vargas — Ingeniería Electrónica.
+## Créditos
+
+Trabajo académico «Diseño de un Microprocesador e Integración con un Microcontrolador para la Implementación de una Calculadora Digital».
+
+Equipo del informe: Mateo Paul Aguilar Quispe, Jhon Yunior Vargas Basurco y Helsvin Irvin Ttito Huayllaro. Docente del curso: Ing. Melvin Acuña Chávez.
+
+Repositorio mantenido por Jhon Vargas — Ingeniería Electrónica, UNSAAC.

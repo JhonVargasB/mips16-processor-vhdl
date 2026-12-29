@@ -1,11 +1,13 @@
 # Reproducción y estado de validación
 
-## Entorno original
+## Entorno del proyecto publicado
 
 - FPGA: Intel Cyclone IV E EP4CE10E22C6.
 - Quartus Prime Lite 20.1.
 - Entidad superior: `uP`.
 - Vectores originales: [Waveform.vwf](../sim/waveforms/Waveform.vwf), [Waveform1.vwf](../sim/waveforms/Waveform1.vwf) y [Waveform2.vwf](../sim/waveforms/Waveform2.vwf).
+
+El informe académico identifica la FPGA física como EP4CE10E22C8N, mientras que el QSF publicado selecciona EP4CE10E22C6. Confirmar el código del encapsulado/dispositivo en la placa antes de cambiar el proyecto o programarla.
 
 ## Reproducir
 
@@ -26,9 +28,10 @@ Para reutilizar los vectores de Quartus desde el editor de formas de onda, abrir
 | Vectores históricos | Conservados; cabeceras de rutas actualizadas |
 | Prueba GHDL de interrupciones | Añadida; pendiente ejecutar |
 | Síntesis Quartus y análisis de timing | Pendientes de repetir en la nueva estructura |
-| Pruebas físicas | Sin nuevas evidencias en esta reorganización |
+| Simulaciones originales | Capturas de suma y resta incorporadas como evidencia histórica |
+| Pruebas físicas | Fotografías de resultados 157 y 10 incorporadas como evidencia histórica |
 
-No hay capturas ni informes de resultados nuevos; no se presenta ninguna simulación o síntesis como aprobada sin ejecutarla.
+Las capturas y fotografías del trabajo original se describen en [EVIDENCIAS.md](EVIDENCIAS.md). No se han repetido las pruebas en esta reorganización; no se presentan como resultados del RTL actual.
 
 ## Observaciones técnicas
 

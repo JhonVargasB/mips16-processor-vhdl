@@ -7,6 +7,19 @@ El diseño está inspirado en MIPS, pero usa una codificación propia de 16 bits
 - El camino de inmediato extiende ocho bits a 16 con signo.
 - La unidad de control produce una palabra de 13 bits.
 
+## Formatos del informe
+
+Los formatos documentados en el informe académico son:
+
+| Clase | Distribución (bits) |
+| --- | --- |
+| Registro (R) | opcode (5), rd (3), r1 (3), r2 (3), 00 (2) |
+| Inmediato (I) | opcode (5), rd (3), inmediato (8) |
+| Memoria | opcode (5), rs (3), desplazamiento (8) |
+| Salto condicional | opcode (5), rd (3), r1 (3), offset (5) |
+
+Son formatos históricos de la ISA propuesta; los multiplexores y la lógica de decodificación del RTL determinan la semántica efectiva de cada instrucción.
+
 ## Opcodes
 
 Tabla extraída de [Control_U.vhd](../rtl/Control_U.vhd). Los mnemónicos corresponden a sus comentarios; la semántica efectiva depende del datapath y requiere pruebas.
@@ -60,4 +73,4 @@ Prioridad fija: INT0 > INT1 > INT2 > INT3 > INT4. El [controlador](../rtl/Interr
 
 ## Programas
 
-La [ROM original](../rtl/IMemory.vhd) contiene las instrucciones inicializadas directamente en VHDL, incluidas rutinas de ejemplo para las interrupciones. No hay ensamblador independiente en esta versión.
+La [ROM original](../rtl/IMemory.vhd) contiene las instrucciones inicializadas directamente en VHDL, incluidas rutinas de ejemplo para las interrupciones. El programa aritmético anterior se conserva como [captura del listado](imagenes/programas/programa_prueba_aritmetica.webp) y se describe en [evidencias](EVIDENCIAS.md). El informe también describe un compilador académico, pero sus fuentes no están incluidas en esta versión del repositorio.
