@@ -18,11 +18,11 @@ Los formatos documentados en el informe académico son:
 | Memoria | opcode (5), rs (3), desplazamiento (8) |
 | Salto condicional | opcode (5), rd (3), r1 (3), offset (5) |
 
-Son formatos históricos de la ISA propuesta; los multiplexores y la lógica de decodificación del RTL determinan la semántica efectiva de cada instrucción.
+Los formatos corresponden al informe original. Para comprobar cómo se ejecuta cada instrucción, consulta el datapath y la unidad de control.
 
 ## Opcodes
 
-Tabla extraída de [Control_U.vhd](../rtl/Control_U.vhd). Los mnemónicos corresponden a sus comentarios; la semántica efectiva depende del datapath y requiere pruebas.
+Opcodes y palabras de control de [Control_U.vhd](../rtl/Control_U.vhd), con los mnemónicos del código.
 
 | Opcode | Mnemónico | Palabra de control |
 | --- | --- | --- |
@@ -73,4 +73,4 @@ Prioridad fija: INT0 > INT1 > INT2 > INT3 > INT4. El [controlador](../rtl/Interr
 
 ## Programas
 
-La [ROM original](../rtl/IMemory.vhd) contiene las instrucciones inicializadas directamente en VHDL, incluidas rutinas de ejemplo para las interrupciones. El programa aritmético anterior se conserva como [captura del listado](imagenes/programas/programa_prueba_aritmetica.webp) y se describe en [evidencias](EVIDENCIAS.md). El informe también describe un compilador académico, pero sus fuentes no están incluidas en esta versión del repositorio.
+La [ROM](../rtl/IMemory.vhd) contiene instrucciones inicializadas en VHDL y rutinas de interrupción. El [programa aritmético anterior](EVIDENCIAS.md) se conserva en una captura. El compilador descrito en el informe no está incluido en el repositorio.

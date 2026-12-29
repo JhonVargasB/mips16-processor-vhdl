@@ -1,40 +1,33 @@
-# Reproducción y estado de validación
+# Compilación y simulación
 
-## Entorno del proyecto publicado
+El proyecto original se desarrolló en Windows con Intel Quartus Prime. La configuración del repositorio corresponde a Quartus Prime Lite 20.1 y utiliza `uP` como entidad superior.
 
-- FPGA: Intel Cyclone IV E EP4CE10E22C6.
-- Quartus Prime Lite 20.1.
-- Entidad superior: `uP`.
-- Vectores originales: [Waveform.vwf](../sim/waveforms/Waveform.vwf), [Waveform1.vwf](../sim/waveforms/Waveform1.vwf) y [Waveform2.vwf](../sim/waveforms/Waveform2.vwf).
+## Compilar en Quartus
 
-El informe académico identifica la FPGA física como EP4CE10E22C8N, mientras que el QSF publicado selecciona EP4CE10E22C6. Confirmar el código del encapsulado/dispositivo en la placa antes de cambiar el proyecto o programarla.
+1. Abre [uP.qpf](../quartus/uP.qpf).
+2. Comprueba el dispositivo en **Assignments → Device**.
+3. Ejecuta **Processing → Start Compilation**.
+4. Revisa los resultados de compilación y timing.
+5. Antes de programar la FPGA, configura los pines según tu placa.
 
-## Reproducir
+El informe identifica la placa como EP4CE10E22C8N, mientras que el proyecto selecciona EP4CE10E22C6. Comprueba la referencia del chip antes de programarlo.
 
-1. Ejecutar `make analyze` para analizar el diseño RTL en GHDL (requiere `-fsynopsys` por los paquetes utilizados en el código original).
-2. Ejecutar `make sim` para generar el VCD de la prueba unitaria del controlador de interrupciones.
-3. Abrir `build/ghdl/interrupts.vcd` en GTKWave si la simulación pasa.
-4. Abrir `quartus/uP.qpf` o ejecutar `make fpga` para compilar el proyecto con Quartus.
-5. Revisar la asignación de pines y las restricciones de reloj según la placa antes de programarla.
+## Simular
 
-Para reutilizar los vectores de Quartus desde el editor de formas de onda, abrir los archivos del directorio `sim/waveforms`; si Quartus solicita regenerar la configuración del simulador, seleccionar la instalación local. Las rutas absolutas antiguas de la cabecera de simulación se han convertido en rutas relativas al proyecto. Los estímulos no cambian.
+Se conservan los archivos de formas de onda usados durante el curso:
 
-## Qué se conserva y qué falta comprobar
+- [Waveform.vwf](../sim/waveforms/Waveform.vwf)
+- [Waveform1.vwf](../sim/waveforms/Waveform1.vwf)
+- [Waveform2.vwf](../sim/waveforms/Waveform2.vwf)
 
-| Elemento | Estado |
-| --- | --- |
-| RTL | Fuentes originales sin modificaciones |
-| Proyecto Quartus | Rutas actualizadas al nuevo árbol de archivos |
-| Vectores históricos | Conservados; cabeceras de rutas actualizadas |
-| Prueba GHDL de interrupciones | Añadida; pendiente ejecutar |
-| Síntesis Quartus y análisis de timing | Pendientes de repetir en la nueva estructura |
-| Simulaciones originales | Capturas de suma y resta incorporadas como evidencia histórica |
-| Pruebas físicas | Fotografías de resultados 157 y 10 incorporadas como evidencia histórica |
+Ábrelos en el editor de formas de onda de Quartus. Si el simulador solicita actualizar su configuración, selecciona la instalación local.
 
-Las capturas y fotografías del trabajo original se describen en [EVIDENCIAS.md](EVIDENCIAS.md). No se han repetido las pruebas en esta reorganización; no se presentan como resultados del RTL actual.
+## Estado del proyecto
 
-## Observaciones técnicas
+Las [fotografías y capturas](EVIDENCIAS.md) muestran las pruebas originales. El código VHDL no se ha modificado; solo se reorganizaron los archivos y actualizaron las rutas del proyecto y de los vectores. Todavía no se ha repetido la compilación ni la simulación con esta estructura.
 
-- En `ALU.vhd`, el proceso combinacional lee señales a las que asigna valores en la misma activación (por ejemplo `temp` y `alu_result`). Las actualizaciones diferidas de señales pueden producir resultados o flags desfasados en simulación. Conviene contrastar cada operación con un testbench y corregirlo en una revisión funcional separada.
-- El diseño no tiene una unidad explícita de detección de hazards ni de forwarding.
-- No hay una asignación de pines o una restricción SDC específica de la placa en el proyecto original publicado. Verificarlas antes de la prueba física.
+## Aspectos por revisar
+
+- Verificar la asignación de pines y las restricciones de reloj de la placa.
+- Comprobar las operaciones y flags de la ALU. Su proceso combinacional lee señales que también actualiza, lo que puede producir desfases en simulación.
+- El pipeline no tiene una unidad explícita de detección de hazards ni forwarding; el programa utiliza NOP para separar instrucciones dependientes.

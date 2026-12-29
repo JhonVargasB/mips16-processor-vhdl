@@ -1,99 +1,79 @@
-# Microprocesador de 16 bits en VHDL
+# Procesador de 16 bits en VHDL
 
-Proyecto académico de Ingeniería Electrónica — Universidad Nacional de San Antonio Abad del Cusco (UNSAAC), desarrollado en el curso de Arquitectura de Microprocesadores y Microcontroladores.
+Procesador inspirado en MIPS, diseñado para una FPGA Cyclone IV como parte del curso de Arquitectura de Microprocesadores y Microcontroladores de la UNSAAC.
 
-Diseño de un microprocesador de 16 bits inspirado en MIPS, con un conjunto de instrucciones propio, pipeline de cinco etapas, memoria mapeada para entradas y salidas, y cinco interrupciones externas. El proyecto está preparado para una FPGA Cyclone IV E utilizando Intel Quartus Prime Lite 20.1.
+El proyecto se desarrolló en Windows con Quartus Prime. El objetivo fue implementar un procesador con segmentación de cinco etapas y utilizar sus interrupciones para construir una calculadora digital.
 
-> No implementa la ISA MIPS estándar: el formato de instrucciones pertenece a este diseño educativo.
+## Implementación en FPGA
 
-## Montaje físico
+| Resultado: 157 | Resultado: 10 |
+| :---: | :---: |
+| ![FPGA mostrando 0157](docs/imagenes/fpga/resultado_157.webp) | ![FPGA mostrando 0010](docs/imagenes/fpga/resultado_10.webp) |
+| 122 + 35 = 157 | 102 − 92 = 10 |
 
-| Resultado 157 | Resultado 10 |
-| --- | --- |
-| ![Placa Cyclone IV indicando 0157](docs/imagenes/fpga/resultado_157.webp) | ![Placa Cyclone IV indicando 0010](docs/imagenes/fpga/resultado_10.webp) |
-| R7: 122 + 35 = 157 | R3: 102 − 92 = 10 |
+## Microarquitectura
 
-Fotografías de las pruebas del curso (no de una compilación nueva). El proyecto académico incluyó la integración con PIC18F4550 y ESP32 para una calculadora por interrupciones; este repositorio contiene el RTL del procesador.
+![Microarquitectura del procesador](docs/imagenes/arquitectura/microarquitectura.webp)
 
-## Arquitectura
+El procesador cuenta con cinco etapas: Fetch, Decode, Execute, Memory y Writeback.
 
-![Microarquitectura RISC de cinco etapas: Fetch, Decode, Execute, Memory y Writeback](docs/imagenes/arquitectura/microarquitectura.webp)
-
-Diagrama original del trabajo académico. La [documentación de arquitectura](docs/ARQUITECTURA.md) incluye también un esquema del RTL publicado con el controlador de interrupciones.
-
-| Bloque | Implementación |
+| Característica | Especificación |
 | --- | --- |
 | Datapath | 16 bits |
-| Instrucciones | 16 bits; opcode de 5 bits |
-| Pipeline | IF, ID, EX, MEM y WB |
-| Banco de registros | 8 × 16 bits; dos lecturas y una escritura |
-| ROM | 256 × 16 bits |
-| RAM | 32 × 16 bits con dos direcciones reservadas para E/S |
-| Interrupciones | Cinco entradas, prioridad fija |
-| FPGA objetivo | Cyclone IV E EP4CE10E22C6 |
+| Instrucciones | 16 bits, opcode de 5 bits |
+| Banco de registros | 8 × 16 bits |
+| Memoria de instrucciones | 256 × 16 bits |
+| Memoria de datos | 32 × 16 bits, con dos direcciones para E/S |
+| Interrupciones externas | 5, con prioridad fija |
+| FPGA | Cyclone IV E |
 
-[Arquitectura y módulos](docs/ARQUITECTURA.md) · [Instrucciones y mapa de memoria](docs/ISA.md)
+El conjunto de instrucciones es propio, inspirado en MIPS. No es compatible con la ISA MIPS estándar.
 
-## Pruebas del proyecto original
+[Arquitectura y módulos](docs/ARQUITECTURA.md) · [Conjunto de instrucciones](docs/ISA.md)
 
-### Programa aritmético
+## Simulación
 
-![Programa de prueba codificado en la ISA de 16 bits](docs/imagenes/programas/programa_prueba_aritmetica.webp)
+Primero se probaron las instrucciones aritméticas con un programa cargado directamente en la ROM. Luego se utilizaron las interrupciones para recibir operandos, seleccionar una operación y mostrar el resultado.
 
-La carga de registros, las operaciones aritméticas y la salida se probaron con un programa en ROM. El listado de la figura corresponde a una versión anterior a la ROM de interrupciones publicada actualmente.
+**Suma: 55 + 20 = 75**
 
-### Calculadora por interrupciones
+![Simulación de suma](docs/imagenes/simulacion/interrupciones_suma_75.png)
 
-**Suma de 55 + 20 = 75**
+**Resta: 55 − 20 = 35**
 
-![Simulación histórica de la suma por interrupciones en Quartus](docs/imagenes/simulacion/interrupciones_suma_75.png)
+![Simulación de resta](docs/imagenes/simulacion/interrupciones_resta_35.png)
 
-**Resta de 55 − 20 = 35**
+Las capturas y fotografías corresponden a las pruebas del curso. Puedes consultar el [programa aritmético y los detalles de las pruebas](docs/EVIDENCIAS.md).
 
-![Simulación histórica de la resta por interrupciones en Quartus](docs/imagenes/simulacion/interrupciones_resta_35.png)
+## Abrir el proyecto
 
-[Detalles de las pruebas y su alcance](docs/EVIDENCIAS.md).
+- Windows.
+- Intel Quartus Prime Lite 20.1, versión configurada en el proyecto.
+- Soporte para FPGA Cyclone IV E.
 
-## Simular y compilar
+1. Descarga o clona este repositorio.
+2. Abre [quartus/uP.qpf](quartus/uP.qpf) con Quartus Prime.
+3. Compila el diseño desde **Processing → Start Compilation**.
+4. Para las simulaciones, utiliza los archivos `.vwf` de [sim/waveforms](sim/waveforms).
 
-Para analizar el RTL con GHDL y ejecutar una prueba de la prioridad de interrupciones:
+Antes de programar la FPGA, revisa el dispositivo y la asignación de pines de tu placa. La compilación en la nueva estructura aún está pendiente. [Notas de validación](docs/VALIDACION.md).
 
-```bash
-make analyze
-make sim
-```
-
-Requisitos: GNU Make y GHDL con soporte de los paquetes Synopsys de VHDL. La prueba genera `build/ghdl/interrupts.vcd`, que puede abrirse en GTKWave.
-
-Para compilar el proyecto con Quartus (Cyclone IV E):
-
-```bash
-make fpga
-```
-
-También puedes abrir directamente [quartus/uP.qpf](quartus/uP.qpf) en Quartus Prime Lite 20.1 y ejecutar *Compile Design*. Los vectores originales están en [sim/waveforms](sim/waveforms).
-
-**Estado:** se conservan las fuentes del trabajo académico. Los nuevos comandos y la prueba de interrupciones no han sido ejecutados en esta reorganización; no sustituyen una validación completa. Consulta [reproducción y estado de validación](docs/VALIDACION.md) antes de programar una placa.
-
-## Organización
+## Estructura del repositorio
 
 | Carpeta | Contenido |
 | --- | --- |
-| [rtl/](rtl) | Diseño VHDL original, incluyendo el top-level `uP` |
-| [quartus/](quartus) | Configuración del proyecto FPGA |
-| [sim/](sim) | Vectores originales y testbench de interrupciones |
-| [docs/](docs) | Arquitectura, ISA, evidencias y estado de validación |
+| [rtl/](rtl) | Módulos VHDL del procesador |
+| [quartus/](quartus) | Proyecto de Quartus Prime |
+| [sim/](sim) | Archivos de simulación |
+| [docs/](docs) | Arquitectura, instrucciones y resultados |
 
-## Alcance y siguientes pasos
+## Autores
 
-El diseño permite estudiar el funcionamiento de una CPU desde el conjunto de instrucciones hasta el datapath y las interfaces externas. La versión académica utiliza NOP para separar instrucciones dependientes; no incorpora una unidad explícita de forwarding o stalls.
+Trabajo final: *Diseño de un Microprocesador e Integración con un Microcontrolador para la Implementación de una Calculadora Digital*.
 
-Queda pendiente automatizar las pruebas del procesador completo, revisar el comportamiento combinacional de la ALU y verificar el timing y la asignación de pines para la placa física.
+- Mateo Paul Aguilar Quispe
+- Jhon Yunior Vargas Basurco
+- Helsvin Irvin Ttito Huayllaro
 
-## Créditos
-
-Trabajo académico «Diseño de un Microprocesador e Integración con un Microcontrolador para la Implementación de una Calculadora Digital».
-
-Equipo del informe: Mateo Paul Aguilar Quispe, Jhon Yunior Vargas Basurco y Helsvin Irvin Ttito Huayllaro. Docente del curso: Ing. Melvin Acuña Chávez.
-
-Repositorio mantenido por Jhon Vargas — Ingeniería Electrónica, UNSAAC.
+Ingeniería Electrónica — UNSAAC.  
+Docente: Ing. Melvin Acuña Chávez.

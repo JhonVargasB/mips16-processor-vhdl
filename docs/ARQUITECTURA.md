@@ -1,6 +1,6 @@
 # Arquitectura
 
-El módulo superior es [uP.vhd](../rtl/uP.vhd). La CPU implementa un datapath segmentado de 16 bits, con cuatro registros entre etapas.
+El módulo superior es [uP.vhd](../rtl/uP.vhd). El datapath de 16 bits se divide en cinco etapas mediante cuatro registros de pipeline.
 
 | Registro | Etapas | Ancho | Contenido principal |
 | --- | --- | ---: | --- |
@@ -9,13 +9,13 @@ El módulo superior es [uP.vhd](../rtl/uP.vhd). La CPU implementa un datapath se
 | reg3 | EX/MEM | 60 | Resultado, flags, dirección de salto y control |
 | reg4 | MEM/WB | 37 | Datos de memoria, resultado de ALU y control de escritura |
 
-## Microarquitectura del informe original
+## Microarquitectura
 
 ![Microarquitectura original, con las señales entre las cinco etapas](imagenes/arquitectura/microarquitectura.webp)
 
-La figura representa Fetch, Decode, Execute, Memory y Writeback, los registros de etapa, la unidad de control, la ALU y el camino de realimentación. Corresponde al diseño académico presentado en el informe; el selector de interrupciones del RTL publicado se muestra explícitamente en el esquema conceptual inferior.
+Este es el diagrama del trabajo original. El siguiente esquema añade el selector de interrupciones presente en el código VHDL.
 
-## Diagrama funcional del RTL publicado
+## Diagrama funcional
 
 ```mermaid
 flowchart TB
@@ -46,7 +46,7 @@ flowchart TB
     WB --> RF
 ```
 
-Diagrama conceptual derivado de las instancias y señales del RTL; no es un netlist de síntesis.
+Esquema funcional del código VHDL, no un netlist de síntesis.
 
 ## Módulos
 
@@ -77,12 +77,10 @@ Diagrama conceptual derivado de las instancias y señales del RTL; no es un netl
 
 El banco de registros lee asincrónicamente y escribe en el flanco descendente del reloj; los registros del pipeline utilizan el flanco ascendente. El registro 0 devuelve cero en las lecturas.
 
-El controlador de interrupciones selecciona un vector fijo en el flanco ascendente. No se ha documentado aquí un mecanismo de retorno automático o guardado de contexto; las rutinas de ejemplo en ROM contienen saltos explícitos.
+El controlador de interrupciones selecciona un vector fijo en el flanco ascendente. Las rutinas de la ROM usan saltos explícitos; no hay un mecanismo documentado de retorno automático ni guardado de contexto.
 
 ## Integración de la calculadora
 
-Según el informe del curso, un microcontrolador externo envía datos de ocho bits y activa líneas digitales de control conectadas al FPGA. Se exploraron una interfaz con PIC18F4550 y teclado matricial, y una alternativa ESP32 con consola serial. Las cinco interrupciones permiten cargar los dos operandos, seleccionar suma o resta y mostrar el resultado. El RTL de la CPU tiene buses de entrada y salida de 16 bits; no se incluyen aquí los firmwares completos de dichos microcontroladores ni el controlador físico del display.
+El procesador recibe datos y señales de interrupción de un microcontrolador externo. El proyecto exploró una interfaz con PIC18F4550 y teclado matricial, además de una alternativa con ESP32. Consulta las [pruebas e integración](EVIDENCIAS.md).
 
-## Diseño original
-
-Los archivos VHDL se conservan sin cambios funcionales en esta reorganización. El pipeline no contiene lógica explícita de forwarding, stalls o flush general. La ROM incluye NOP y rutinas de demostración. 
+Las instrucciones dependientes se separan con NOP. El diseño no incluye una unidad explícita de forwarding, stalls ni flush general.
