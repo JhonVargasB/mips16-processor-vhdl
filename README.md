@@ -1,329 +1,79 @@
-# 16-bit MIPS-Inspired Processor in VHDL
+# Microprocesador de 16 bits en VHDL
 
-A custom **16-bit pipelined processor inspired by the MIPS architecture**, implemented in **VHDL** and developed with **Intel Quartus Prime Lite 20.1** for a **Cyclone IV E EP4CE10E22C6 FPGA**.
+Proyecto académico de Ingeniería Electrónica — Universidad Nacional de San Antonio Abad del Cusco (UNSAAC), desarrollado en el curso de Arquitectura de Microprocesadores y Microcontroladores.
 
-> This is an educational MIPS-inspired architecture with a custom 16-bit instruction set. It is **not binary-compatible with the standard MIPS ISA**.
+Diseño de un microprocesador de 16 bits inspirado en MIPS, con un conjunto de instrucciones propio, pipeline de cinco etapas, memoria mapeada para entradas y salidas, y cinco interrupciones externas. El proyecto está preparado para una FPGA Cyclone IV E utilizando Intel Quartus Prime Lite 20.1.
 
-## Highlights
+> No implementa la ISA MIPS estándar: el formato de instrucciones pertenece a este diseño educativo.
 
-- 16-bit datapath and 16-bit instructions
-- 5-bit opcode field
-- Pipelined datapath with four inter-stage pipeline registers
-- 8 × 16-bit general-purpose register file
-- Register 0 hardwired to zero on reads
-- 16-bit ALU
-- 256 × 16-bit instruction ROM
-- 32 × 16-bit data RAM
-- Sign extension from 8 to 16 bits
-- Branch and jump control
-- Memory-mapped input/output
-- Five prioritized external interrupts
-- Quartus Vector Waveform test files included
+## Arquitectura
 
-## Processor overview
-
-The top-level entity is `uP`.
-
-Its main external interface is:
-
-- `Entrada[15:0]`: 16-bit external input
-- `Salida[15:0]`: 16-bit external output
-- `clk`: system clock
-- `INT0 ... INT4`: external interrupt requests
-- `contadorP[7:0]`: program-counter observation output
-- `ALU11[10:0]`, `ALU22[10:0]`: internal datapath observation outputs
-
-The project is built around a pipelined datapath:
-
-```text
-             ┌───────────────────┐
-             │ Program Counter   │
-             └─────────┬─────────┘
-                       │
-                       ▼
-             ┌───────────────────┐
-             │ Instruction ROM   │  IMemory
-             └─────────┬─────────┘
-                       │
-                 ┌─────▼─────┐
-                 │ IF / ID   │  reg1
-                 └─────┬─────┘
-                       │
-          ┌────────────┼─────────────┐
-          │            │             │
-          ▼            ▼             ▼
-    Control Unit    Register      Sign
-     Control_U        File       Extension
-                       │
-                 ┌─────▼─────┐
-                 │ ID / EX   │  reg2
-                 └─────┬─────┘
-                       │
-                       ▼
-                 ┌───────────┐
-                 │    ALU    │
-                 └─────┬─────┘
-                       │
-                 ┌─────▼─────┐
-                 │ EX / MEM  │  reg3
-                 └─────┬─────┘
-                       │
-                       ▼
-             ┌───────────────────┐
-             │ Data memory / I/O │  memoria
-             └─────────┬─────────┘
-                       │
-                 ┌─────▼─────┐
-                 │ MEM / WB  │  reg4
-                 └─────┬─────┘
-                       │
-                       ▼
-                 Register File
-                  write-back
+```mermaid
+flowchart LR
+    IRQ["INT0–INT4"] --> CTR["Control de interrupciones"]
+    CTR --> PCM["Selección del PC"]
+    PC["PC + 1"] --> PCM
+    PCM --> ROM["ROM de instrucciones"]
+    ROM --> IFID["IF/ID"]
+    IFID --> ID["Decodificador y banco de registros"]
+    ID --> IDEX["ID/EX"]
+    IDEX --> EX["ALU y saltos"]
+    EX --> EXMEM["EX/MEM"]
+    EXMEM --> MEM["RAM / E/S"]
+    MEM --> MEMWB["MEM/WB"]
+    MEMWB --> WB["Write-back"]
+    WB --> ID
+    EXMEM --> PCM
+    IO["Entrada / Salida"] <--> MEM
 ```
 
-## Pipeline
+| Bloque | Implementación |
+| --- | --- |
+| Datapath | 16 bits |
+| Instrucciones | 16 bits; opcode de 5 bits |
+| Pipeline | IF, ID, EX, MEM y WB |
+| Banco de registros | 8 × 16 bits; dos lecturas y una escritura |
+| ROM | 256 × 16 bits |
+| RAM | 32 × 16 bits con dos direcciones reservadas para E/S |
+| Interrupciones | Cinco entradas, prioridad fija |
+| FPGA objetivo | Cyclone IV E EP4CE10E22C6 |
 
-The source contains four explicit pipeline registers:
+[Arquitectura y módulos](docs/ARQUITECTURA.md) · [Instrucciones y mapa de memoria](docs/ISA.md)
 
-| Register | Role |
-|---|---|
-| `reg1` | Instruction fetch → decode |
-| `reg2` | Decode → execute |
-| `reg3` | Execute → memory |
-| `reg4` | Memory → write-back |
+## Simular y compilar
 
-This gives the design the structure of a classic **five-stage pipeline**:
+Para analizar el RTL con GHDL y ejecutar una prueba de la prioridad de interrupciones:
 
-1. Instruction Fetch
-2. Instruction Decode / Register Read
-3. Execute
-4. Memory
-5. Write Back
-
-The current design does not contain an explicit forwarding or stall unit. The example instruction ROM includes NOP padding, which can be used to separate dependent operations during testing.
-
-## Instruction encoding
-
-The control unit decodes:
-
-```text
-instruction[15:11] = opcode
+```bash
+make analyze
+make sim
 ```
 
-so the architecture provides a **5-bit opcode space**.
+Requisitos: GNU Make y GHDL con soporte de los paquetes Synopsys de VHDL. La prueba genera `build/ghdl/interrupts.vcd`, que puede abrirse en GTKWave.
 
-The remaining instruction fields are interpreted differently depending on the instruction class. The datapath supports register operands, an 8-bit immediate path with sign extension, destination-register selection, branch targets and jump targets.
+Para compilar el proyecto con Quartus (Cyclone IV E):
 
-## Implemented instruction opcodes
-
-The following instruction names and opcodes are defined in `Control_U.vhd`:
-
-| Opcode | Instruction |
-|---|---|
-| `00000` | NOP |
-| `00001` | ADD |
-| `00010` | ADDI |
-| `00011` | SUB |
-| `00100` | SUBI |
-| `00101` | AND |
-| `00110` | ANDI |
-| `00111` | OR |
-| `01000` | ORI |
-| `01001` | XOR |
-| `01010` | NOT |
-| `01011` | SW |
-| `01100` | LW |
-| `01101` | LD |
-| `01110` | ST |
-| `01111` | LDI |
-| `10000` | MOV |
-| `10001` | CLEAR |
-| `10010` | JUMP |
-| `10011` | BEQ |
-| `10100` | BM |
-| `10101` | BMI |
-
-The exact behavior is determined by the 13-bit control word generated by the control unit.
-
-## ALU
-
-The ALU receives two 16-bit operands and a 3-bit operation code.
-
-Implemented ALU operations include:
-
-| ALU code | Operation |
-|---|---|
-| `000` | Immediate/data pass path |
-| `001` | NOT |
-| `010` | ADD |
-| `011` | SUB |
-| `100` | AND |
-| `101` | OR |
-| `110` | XOR |
-
-The ALU also generates:
-
-- `Zero`: asserted when the result is zero
-- `CMP`: driven from the result MSB and used by branch logic as a signed-condition indicator
-
-## Register file
-
-`regfile.vhd` implements:
-
-- **8 registers**
-- **16 bits per register**
-- two asynchronous read ports
-- one synchronous write port
-- 3-bit register addresses
-- register 0 reads as constant zero
-
-The register file writes on the **falling edge** of the clock, while the main pipeline registers use the rising edge.
-
-## Instruction memory
-
-`IMemory.vhd` implements a:
-
-```text
-256 × 16-bit ROM
+```bash
+make fpga
 ```
 
-addressed by the 8-bit program counter.
+También puedes abrir directamente [quartus/uP.qpf](quartus/uP.qpf) en Quartus Prime Lite 20.1 y ejecutar *Compile Design*. Los vectores originales están en [sim/waveforms](sim/waveforms).
 
-The ROM currently contains test programs and interrupt-service code directly initialized in VHDL.
+**Estado:** se conservan las fuentes del trabajo académico. Los nuevos comandos y la prueba de interrupciones no han sido ejecutados en esta reorganización; no sustituyen una validación completa. Consulta [reproducción y estado de validación](docs/VALIDACION.md) antes de programar una placa.
 
-## Data memory and memory-mapped I/O
+## Organización
 
-The `memoria` subsystem combines RAM and external I/O behind one address space.
+| Carpeta | Contenido |
+| --- | --- |
+| [rtl/](rtl) | Diseño VHDL original, incluyendo el top-level `uP` |
+| [quartus/](quartus) | Configuración del proyecto FPGA |
+| [sim/](sim) | Vectores originales y testbench de interrupciones |
+| [docs/](docs) | Arquitectura, ISA y estado de validación |
 
-The internal RAM is:
+## Alcance y siguientes pasos
 
-```text
-32 × 16-bit
-```
+El diseño permite estudiar el funcionamiento de una CPU desde el conjunto de instrucciones hasta el datapath y las interfaces externas. La versión académica utiliza NOP para separar instrucciones dependientes; no incorpora una unidad explícita de forwarding o stalls.
 
-The address decoder reserves two addresses for external devices:
+Queda pendiente automatizar las pruebas del procesador completo, revisar el comportamiento combinacional de la ALU y verificar el timing y la asignación de pines para la placa física.
 
-| 5-bit address | Function |
-|---|---|
-| `11110` | External input |
-| `11111` | External output |
-| all others | Data RAM |
-
-This allows software running on the processor to access FPGA I/O using the same datapath used for memory operations.
-
-## Interrupt system
-
-The processor implements five external interrupt inputs with fixed priority:
-
-```text
-INT0 > INT1 > INT2 > INT3 > INT4
-```
-
-When an interrupt is detected, `InterruptHandler.vhd` redirects the program counter to a fixed interrupt-service address:
-
-| Interrupt | ISR address |
-|---|---:|
-| INT0 | 175 |
-| INT1 | 193 |
-| INT2 | 210 |
-| INT3 | 225 |
-| INT4 | 240 |
-
-The interrupt multiplexer overrides the normal next-PC path while an interrupt request is active.
-
-## Branch and jump logic
-
-The next program counter can be selected from:
-
-- sequential execution (`PC + 1`)
-- a branch target
-- a jump target
-- an interrupt vector
-
-Branch decisions use the ALU `Zero` and `CMP` flags together with the branch-control field propagated through the pipeline.
-
-## Main source files
-
-| File | Purpose |
-|---|---|
-| `uP.vhd` | Top-level processor and datapath |
-| `Control_U.vhd` | Instruction decoder and control-word generation |
-| `ALU.vhd` | 16-bit arithmetic and logic unit |
-| `regfile.vhd` | 8 × 16-bit register file |
-| `IMemory.vhd` | Instruction ROM |
-| `dmem.vhd` | Data RAM |
-| `memoria.vhd` | Data-memory and memory-mapped I/O subsystem |
-| `AddrDecoder.vhd` | RAM / input / output address decoding |
-| `InterruptHandler.vhd` | Interrupt priority and ISR-vector selection |
-| `signex.vhd` | 8-to-16-bit sign extension |
-| `registro.vhd` | Generic pipeline register |
-| `registroMEM.vhd` | Enabled memory-mapped output register |
-| `mux.vhd` | Generic 2:1 multiplexer |
-| `MUX_3to1.vhd` | 3:1 memory/I/O read multiplexer |
-| `demux8.vhd` | Instruction-field demultiplexer |
-| `sum.vhd` | Program-counter incrementer |
-| `sumb.vhd` | Branch-address adder |
-
-## FPGA project
-
-The Quartus project targets:
-
-```text
-Family : Cyclone IV E
-Device : EP4CE10E22C6
-Tool   : Intel Quartus Prime Lite 20.1
-```
-
-The Quartus project files are:
-
-- `uP.qpf`
-- `uP.qsf`
-
-## Simulation
-
-The repository includes Quartus Vector Waveform files:
-
-- `Waveform.vwf`
-- `Waveform1.vwf`
-- `Waveform2.vwf`
-
-Generated simulator outputs are intentionally excluded from Git through `.gitignore`.
-
-## Building the project
-
-1. Install Intel Quartus Prime Lite.
-2. Clone this repository.
-3. Open `uP.qpf`.
-4. Confirm that `uP` is the top-level entity.
-5. Run **Analysis & Synthesis** or **Compile Design**.
-6. Use the included `.vwf` files for waveform-based verification.
-
-## Project scope
-
-This processor was developed as an academic digital-design project to study:
-
-- processor datapaths
-- instruction decoding
-- pipelining
-- register files
-- ALU design
-- memory interfaces
-- memory-mapped I/O
-- branching and control flow
-- interrupt handling
-- FPGA synthesis and simulation
-
-## Possible future improvements
-
-- Forwarding / bypass network
-- Pipeline hazard detection and automatic stalls
-- Separate assembler for the custom ISA
-- Program loading from external memory files
-- Automated VHDL testbenches
-- Expanded documentation of instruction formats and timing
-
----
-
-**Author:** Jhon Vargas  
-Electronic Engineering
+**Autor:** Jhon Vargas — Ingeniería Electrónica.
