@@ -42,4 +42,4 @@ Al comparar las capturas con el [controlador de interrupciones actual](../rtl/In
 
 ## Integración
 
-El trabajo final exploró la conexión del procesador con un PIC18F4550 y teclado matricial, y una alternativa con ESP32 y consola serial. El repositorio contiene el diseño VHDL del procesador; los firmwares de los microcontroladores y el controlador físico del display no están incluidos.
+El trabajo final exploró la conexión del procesador con un PIC18F4550 y teclado matricial, y una alternativa con ESP32 y consola serial. Este repositorio reúne el diseño VHDL del procesador realizado por Jhon Vargas. La integración con el PIC y el compilador fueron aportes de otros integrantes del equipo y no se incluyen aquí.

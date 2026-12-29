@@ -1,6 +1,8 @@
 # Procesador de 16 bits en VHDL
 
-Procesador inspirado en MIPS, diseñado para una FPGA Cyclone IV como parte del curso de Arquitectura de Microprocesadores y Microcontroladores de la UNSAAC.
+Procesador inspirado en MIPS, diseñado por Jhon Vargas para una FPGA Cyclone IV como parte del curso de Arquitectura de Microprocesadores y Microcontroladores de la UNSAAC.
+
+Este repositorio reúne mi aporte al trabajo grupal: el diseño de la arquitectura y su implementación en VHDL. La integración con el PIC y el desarrollo del compilador estuvieron a cargo de otros integrantes del equipo.
 
 El proyecto se desarrolló en Windows con Quartus Prime. El objetivo fue implementar un procesador con segmentación de cinco etapas y utilizar sus interrupciones para construir una calculadora digital.
 
@@ -67,13 +69,9 @@ Antes de programar la FPGA, revisa el dispositivo y la asignación de pines de t
 | [sim/](sim) | Archivos de simulación |
 | [docs/](docs) | Arquitectura, instrucciones y resultados |
 
-## Autores
+## Autor
 
-Trabajo final: *Diseño de un Microprocesador e Integración con un Microcontrolador para la Implementación de una Calculadora Digital*.
-
-- Mateo Paul Aguilar Quispe
-- Jhon Yunior Vargas Basurco
-- Helsvin Irvin Ttito Huayllaro
+**Jhon Yunior Vargas Basurco** — Diseño de la arquitectura e implementación del procesador en VHDL.
 
 Ingeniería Electrónica — UNSAAC.  
 Docente: Ing. Melvin Acuña Chávez.
